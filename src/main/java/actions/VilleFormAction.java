@@ -32,7 +32,12 @@ public class VilleFormAction extends ActionSupport {
     public boolean loadForEdit() {
         String idParameter = ServletActionContext.getRequest().getParameter("id");
         if (idParameter != null) {
-            long id = Long.parseLong(idParameter);
+            long id;
+            try {
+            	id = Long.parseLong(idParameter);
+            } catch (NumberFormatException e) {
+            	return false;
+            }
             villeForm = new VilleForm();
             try {
 				Ville v = vtdg.findById(id);
@@ -64,12 +69,20 @@ public class VilleFormAction extends ActionSupport {
                 }
                 String nom = villeForm.getNom();
 		        List<Rue> ruesVille = new ArrayList<Rue>();
-            	for (Integer id:villeForm.getIdRues()) {
-            		Rue r = rtdg.findById(id);
-            		ruesVille.add(r);
+            	if (villeForm.getIdRues() != null) {
+	            	for (Integer id:villeForm.getIdRues()) {
+	            		Rue r = rtdg.findById(id);
+	            		if (r != null) {
+	            			ruesVille.add(r);
+	            		}
+	            	}
             	}
 		        if (villeForm.getId() != null) {
 		        	v = vtdg.findById(villeForm.getId());
+		        	if (v == null) {
+		        		addActionError("La ville à modifier n'existe plus");
+		        		return FAILURE;
+		        	}
 		        	v.setcPostal(cp);
 		        	v.setRues(ruesVille);
 		        	v.setNom(nom);
@@ -104,10 +117,12 @@ public class VilleFormAction extends ActionSupport {
             	addFieldError("villeForm.cPostal","Le code postal doit être constitué de 5 caractères");
             }
             try {
-            	for (Integer id:villeForm.getIdRues()) {
-            		if (rtdg.findById(id) == null ) {
-            			addFieldError("villeForm.idRues", "La rue n'existe pas");
-            		}
+            	if (villeForm.getIdRues() != null) {
+	            	for (Integer id:villeForm.getIdRues()) {
+	            		if (id == null || rtdg.findById(id) == null ) {
+	            			addFieldError("villeForm.idRues", "La rue n'existe pas");
+	            		}
+	            	}
             	}
 			} catch (SQLException e) {
 				addFieldError("villeForm.idRues", "La rue n'existe pas");

@@ -1,0 +1,15 @@
+services:
+  dpexplorer:
+    build: .
+    image: dpexplorer:latest
+    container_name: dpexplorer
+    ports:
+      - "8080:8080"
+    volumes:
+      # Persiste la base Derby embarquée : l'app la crée dans ./DPEDB relatif
+      # au workdir de Tomcat (/data, voir Dockerfile)
+      - dpe-db:/data
+    restart: unless-stopped
+
+volumes:
+  dpe-db:

@@ -48,7 +48,12 @@ public class DPEAction extends ActionSupport {
     public boolean loadForEdit() {
         String idParameter = ServletActionContext.getRequest().getParameter("id");
         if (idParameter != null) {
-            int id = Integer.parseInt(idParameter);
+            int id;
+            try {
+            	id = Integer.parseInt(idParameter);
+            } catch (NumberFormatException e) {
+            	return false;
+            }
             dpeForm = new DPEForm();
             try {
 				Batiment b = btdg.findById(id);
@@ -79,6 +84,10 @@ public class DPEAction extends ActionSupport {
 				Batiment b;
 		        if (dpeForm.getId() != null) {
 		        	b = btdg.findById(dpeForm.getId());
+		        	if (b == null) {
+		        		addActionError("Le bâtiment à modifier n'existe plus");
+		        		return FAILURE;
+		        	}
 		        	b.setAnneeConstruction(dpeForm.getAnneeConstruction());
 		        	b.setNumero(dpeForm.getNumeroVoie());
 		        	b.setCodePostal(cp);
@@ -128,6 +137,9 @@ public class DPEAction extends ActionSupport {
         	if (dpeForm.getClasseEnergetique() == null) {
         		addFieldError("dpeForm.classeEnergetique","Veuillez choisir une classe énergétique");
         	}
+            if (dpeForm.getConsommation() == null || dpeForm.getConsommation() < 0) {
+                addFieldError("dpeForm.consommation", "La consommation doit être supérieure ou égale à 0.");
+            }
             if (dpeForm.getAnneeConstruction() == null || dpeForm.getAnneeConstruction() < 0) {
                 addFieldError("dpeForm.anneeConstruction", "L'année de construction doit être supérieure ou égale à 0.");
             }

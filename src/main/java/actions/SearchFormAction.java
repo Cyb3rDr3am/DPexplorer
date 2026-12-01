@@ -60,8 +60,18 @@ public class SearchFormAction extends ActionSupport  {
 		if (columnSortedContext != null && currentPageContext != null) {
 			this.searchInput = ServletActionContext.getRequest().getParameter("search");
 			this.classEnergySelect = ServletActionContext.getRequest().getParameter("class");
-			this.currentPage = Integer.parseInt(currentPageContext);
+			try {
+				this.currentPage = Integer.parseInt(currentPageContext);
+			} catch (NumberFormatException e) {
+				this.currentPage = 1;
+			}
+			if (this.currentPage < 1) {
+				this.currentPage = 1;
+			}
 			this.columnSorted = convertHtmlString(columnSortedContext);
+			if (!mapColumnNames.containsKey(this.columnSorted)) {
+				this.columnSorted = columnNames[0];
+			}
 			this.isAscending = isAscendingContext;
 		}
     }
@@ -79,18 +89,41 @@ public class SearchFormAction extends ActionSupport  {
 			}
 			actionName = "Supprimer";
 		}
-        ClasseEnergetique[] classeEnergArr =  "Tous".equals(this.classEnergySelect) ? null : 
-        	new ClasseEnergetique[]{ ClasseEnergetique.valueOf(this.classEnergySelect) };
-    	PageBatimentRequest pageBatimentRequest = new PageBatimentRequest(this.currentPage - 1, 
-    			this.isAscending, mapColumnNames.get(this.columnSorted), 
+        if (this.searchInput == null) {
+        	this.searchInput = "";
+        }
+        ClasseEnergetique[] classeEnergArr = null;
+        if (this.classEnergySelect != null && !"Tous".equals(this.classEnergySelect)) {
+        	try {
+        		classeEnergArr = new ClasseEnergetique[]{ ClasseEnergetique.valueOf(this.classEnergySelect) };
+        	} catch (IllegalArgumentException e) {
+        		this.classEnergySelect = "Tous";
+        	}
+        }
+        NomColonne colonneTri = mapColumnNames.get(this.columnSorted);
+        if (colonneTri == null) {
+        	colonneTri = NomColonne.IDENTIFIANT;
+        }
+    	PageBatimentRequest pageBatimentRequest = new PageBatimentRequest(this.currentPage - 1,
+    			this.isAscending, colonneTri,
     			this.searchInput, classeEnergArr);
-		totalPages = btdg.getTotalNbBatiments(pageBatimentRequest) == 0 ? 0 : btdg.getTotalNbBatiments(pageBatimentRequest)
-				/ MAX_ELEMENTS_PER_PAGE + 1;
+		int totalBatiments = btdg.getTotalNbBatiments(pageBatimentRequest);
+		totalPages = totalBatiments == 0 ? 0 : (totalBatiments + MAX_ELEMENTS_PER_PAGE - 1) / MAX_ELEMENTS_PER_PAGE;
+		if (totalPages > 0 && this.currentPage > totalPages) {
+			this.currentPage = totalPages;
+			pageBatimentRequest = new PageBatimentRequest(this.currentPage - 1,
+					this.isAscending, colonneTri,
+					this.searchInput, classeEnergArr);
+		}
 		setPagination();
 		PageBatimentResponse pageBatimentResponse = btdg.getPageBatiments(pageBatimentRequest);
 		batimentsResp = pageBatimentResponse.getBatimentsResp();
 		nbElementsOnPage = pageBatimentResponse.getNbElements();
-		return actionName == null ? SUCCESS : ActionManager.searchFormSuccessResponse.get(actionName);
+		if (actionName == null) {
+			return SUCCESS;
+		}
+		String result = ActionManager.searchFormSuccessResponse.get(actionName);
+		return result == null ? SUCCESS : result;
     }
 
     public BatimentResponse[] getBatimentsResp() {

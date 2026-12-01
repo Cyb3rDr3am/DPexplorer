@@ -1,0 +1,12 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="form-menu-div" role="group" aria-label="Choix du formulaire">
+	<form action="rue" method="post" class="subnav-form<%= "rue".equals(subnav) ? " is-active" : "" %>">
+		<s:submit class="form-menu-container" value="Rue" name="actionName" />
+	</form>
+	<form action="ville" method="post" class="subnav-form<%= "ville".equals(subnav) ? " is-active" : "" %>">
+		<s:submit class="form-menu-container" value="Ville" name="actionName" />
+	</form>
+	<form action="submitDPE" method="post" class="subnav-form<%= "dpe".equals(subnav) ? " is-active" : "" %>">
+		<s:submit class="form-menu-container" value="DPE" name="actionName" />
+	</form>
+</div>

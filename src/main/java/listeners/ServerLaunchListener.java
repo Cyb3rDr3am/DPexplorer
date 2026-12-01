@@ -53,34 +53,48 @@ public class ServerLaunchListener implements ServletContextListener {
     }
     private void initializeData(ServletContextEvent sce) throws FileNotFoundException{
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("data.csv");
-        Reader file = new InputStreamReader(inputStream);
+        if (inputStream == null) {
+        	throw new FileNotFoundException("data.csv introuvable dans le classpath");
+        }
+        Reader file = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
         try (CSVReaderHeaderAware reader = new CSVReaderHeaderAware(file)) {
             createTable();
             Map<String, String> values;
             values = reader.readMap();
             while ((values = reader.readMap()) != null) {
                 String dpt = values.get("N°_département_(BAN)");
-                if (!dpt.equals("59") && !dpt.equals("62")) {
+                if (dpt == null || (!dpt.equals("59") && !dpt.equals("62"))) {
                     continue;
                 }
                 String codePostal = values.get("Code_postal_(BAN)");
                 String etiquetteDPE = values.get("Etiquette_DPE");
                 String anneConstruction = values.get("Année_construction");
                 String numeroVoie = values.get("N°_voie_(BAN)");
-                if (anneConstruction.equals("")) {
+                if (anneConstruction == null || anneConstruction.equals("")) {
                     continue;
                 }
-                if (numeroVoie.equals("")) {
+                if (numeroVoie == null || numeroVoie.equals("")) {
                     continue;
                 }
                 try {
                     Integer.parseInt(numeroVoie);
+                    Integer.parseInt(anneConstruction);
                 } catch (NumberFormatException e) {
                     continue;
                 }
                 String rue = values.get("Nom__rue_(BAN)");
                 String ville = values.get("Nom__commune_(BAN)");
                 String conso = values.get("Conso_5_usages/m²_é_finale");
+                if (codePostal == null || etiquetteDPE == null || rue == null || ville == null || conso == null) {
+                    continue;
+                }
+                try {
+                    ClasseEnergetique.valueOf(etiquetteDPE);
+                    Double.parseDouble(conso);
+                } catch (IllegalArgumentException e) {
+                    // NumberFormatException est une sous-classe d'IllegalArgumentException
+                    continue;
+                }
 
                 CodePostal cp = new CodePostal(codePostal);
                 if (cptdg.selectWhere("CODE LIKE ?", cp.getCode()).isEmpty()) {
@@ -113,7 +127,7 @@ public class ServerLaunchListener implements ServletContextListener {
                 }
                 Diagnostic d = new Diagnostic(ClasseEnergetique.valueOf(etiquetteDPE), (int) Double.parseDouble(conso));
                 dtdg.insertIntoDB(d);
-                Batiment b = new Batiment(Integer.parseInt(numeroVoie), Integer.parseInt(anneConstruction), cp, v, r, d);            
+                Batiment b = new Batiment(Integer.parseInt(numeroVoie), Integer.parseInt(anneConstruction), cp, v, r, d);
                 btdg.insertIntoDB(b);
             }
         } catch (IOException | CsvException | SQLException e) {

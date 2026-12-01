@@ -1,0 +1,26 @@
+<%@ page pageEncoding="UTF-8" %>
+<aside class="sidebar left-part-container">
+	<a class="brand" href="./SearchForm">
+		<img src="./images/logo1.png" alt="Logo DPexplorer" />
+		<span class="brand-name">DP<em>explorer</em></span>
+	</a>
+	<form action="SearchForm" method="post" class="nav-form nav-search">
+		<span class="nav-ico" aria-hidden="true">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+		</span>
+		<s:submit class="button-left-bar" value="Formulaire de recherche" name="actionName" />
+	</form>
+	<form action="submitDPE" method="post" class="nav-form nav-add">
+		<span class="nav-ico" aria-hidden="true">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+		</span>
+		<s:submit class="button-left-bar" value="Ajout de données" name="actionName" />
+	</form>
+	<form action="Map" method="post" class="nav-form nav-map">
+		<span class="nav-ico" aria-hidden="true">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.4-7-11a7 7 0 0 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+		</span>
+		<s:submit class="button-left-bar" value="Carte" name="actionName" />
+	</form>
+	<p class="sidebar-foot">Diagnostics de performance &eacute;nerg&eacute;tique des logements &mdash; Hauts-de-France</p>
+</aside>

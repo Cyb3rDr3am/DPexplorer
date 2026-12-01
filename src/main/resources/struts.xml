@@ -68,7 +68,6 @@
    			<result name="paginationOrSortBySuccess">/SearchForm.jsp</result>
    			<result name="goToFormSuccess">/SearchForm.jsp</result>
    			<result name="deleteSuccess">/SearchForm.jsp</result>
-   			<result name="goToFormSuccess">/SearchForm.jsp</result>
         </action>
         
         <action name="AddData" class="actions.SearchFormAction">

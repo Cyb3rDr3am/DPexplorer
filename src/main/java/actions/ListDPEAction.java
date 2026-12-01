@@ -52,7 +52,7 @@ public class ListDPEAction extends ActionSupport {
     }
     
     public long getIdRue() {
-        return idVille;
+        return idRue;
     }
     public void setIdRue(long idRue) {
         this.idRue = idRue;
